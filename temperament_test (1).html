@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="rose">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Your Temperament?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font:'Montserrat','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    --radius:16px; --maxw:820px;
+  }
+
+  html[data-theme="light"]{
+    --bg:#ffffff; --surface:#f6f9fa; --card:#ffffff; --border:#e6edef;
+    --text:#15202a; --muted:#61727b; --accent:#4fc3cb; --accent-ink:#1f8c93;
+    --chip:#eef4f5; --on-accent:#0c2b2e; --shadow:0 1px 2px rgba(21,32,42,.05);
+  }
+  html[data-theme="dark"]{
+    --bg:#14202a; --surface:#1b2935; --card:#1d2c37; --border:#2c3e4b;
+    --text:#eef3f5; --muted:#9fb0ba; --accent:#6fd3da; --accent-ink:#6fd3da;
+    --chip:#22333f; --on-accent:#0c2227; --shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  html[data-theme="rose"]{
+    --bg:#faf6f5; --surface:#f3eae8; --card:#ffffff; --border:#ece2e0;
+    --text:#2e2426; --muted:#7a6a6d; --accent:#a6747f; --accent-ink:#8e5d6a;
+    --chip:#f4ebe9; --on-accent:#ffffff; --shadow:0 1px 2px rgba(46,36,38,.05);
+  }
+  html[data-theme="lilac"]{
+    --bg:#f7f5fa; --surface:#efeaf6; --card:#ffffff; --border:#e7e0f1;
+    --text:#2b2635; --muted:#6f6780; --accent:#8b7cae; --accent-ink:#6f5f97;
+    --chip:#f1ecf7; --on-accent:#ffffff; --shadow:0 1px 2px rgba(43,38,53,.05);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font); background:var(--bg); color:var(--text);
+    font-weight:400; line-height:1.6;
+    -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+    transition:background .25s ease,color .25s ease;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:26px 20px 64px;}
+
+  /* ---------- THEME PICKER (no borders, no rings) ---------- */
+  .themes{
+    display:flex; flex-wrap:wrap; gap:26px; align-items:center;
+    margin:0 0 38px;
+  }
+  .theme-btn{
+    display:inline-flex; align-items:center; gap:10px;
+    background:none; border:none; outline:none; box-shadow:none;
+    padding:0; margin:0; cursor:pointer;
+    font-family:var(--font); font-size:15px; font-weight:600;
+    color:var(--text); line-height:1;
+    transition:color .2s ease;
+    appearance:none; -webkit-appearance:none;
+  }
+  .theme-btn:hover,
+  .theme-btn[aria-pressed="true"]{color:var(--accent-ink);}
+  .theme-btn:focus,
+  .theme-btn:focus-visible{outline:none;}
+  .swatch{
+    width:28px; height:28px; border-radius:50%;
+    border:none; outline:none; box-shadow:none;
+    flex:0 0 auto; display:block;
+  }
+  .tick{
+    font-size:16px; font-weight:700; line-height:1;
+    opacity:0; transform:translateY(1px); margin-left:2px;
+  }
+  .theme-btn[aria-pressed="true"] .tick{opacity:1;}
+
+  /* ---------- HEADER ---------- */
+  .kicker{
+    display:inline-block; font-size:11.5px; font-weight:600; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--accent-ink);
+    background:var(--chip); padding:6px 12px; border-radius:999px; margin-bottom:16px;
+  }
+  h1{
+    font-size:clamp(26px,4.6vw,38px); font-weight:800; line-height:1.18;
+    letter-spacing:-.01em; margin:0 0 12px;
+  }
+  .lede{color:var(--muted); font-size:16px; margin:0 0 26px; max-width:640px;}
+
+  .howto{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:var(--shadow); margin-bottom:34px;
+  }
+  .howto p{margin:0 0 12px; font-size:15px;}
+  .howto p.muted{color:var(--muted); margin-bottom:10px;}
+  .scale{display:flex; gap:20px; flex-wrap:wrap; font-size:14px; color:var(--muted);}
+  .scale b{color:var(--text); font-weight:700;}
+
+  /* ---------- SECTION LABEL ---------- */
+  .sec{display:flex; align-items:baseline; gap:12px; margin:0 0 16px;}
+  .sec h2{font-size:19px; font-weight:700; margin:0;}
+  .sec .count{font-size:13px; color:var(--muted); font-weight:500;}
+
+  /* ---------- QUESTIONS ---------- */
+  .q{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 20px; margin-bottom:12px; box-shadow:var(--shadow);
+    transition:border-color .2s ease;
+  }
+  .q.answered{border-color:var(--accent);}
+  .q-top{display:flex; gap:12px; align-items:flex-start;}
+  .num{
+    font-size:12.5px; font-weight:700; color:var(--accent-ink);
+    min-width:22px; padding-top:3px; font-variant-numeric:tabular-nums;
+  }
+  /* questions — bold */
+  .q-text{font-weight:700; font-size:16px; line-height:1.5; margin:0;}
+  .vocab{color:var(--accent-ink);}
+
+  .opts{display:flex; gap:8px; margin:14px 0 0 34px; flex-wrap:wrap;}
+
+  /* answers — regular weight, no borders */
+  .opt{position:relative; cursor:pointer; display:inline-block;}
+  .opt input{position:absolute; opacity:0; width:0; height:0;}
+  .opt span{
+    display:inline-block; font-weight:400; font-size:14px;
+    padding:8px 18px; border-radius:999px;
+    background:var(--chip); color:var(--text); border:none; outline:none;
+    transition:background .18s ease,color .18s ease;
+    user-select:none;
+  }
+  .opt:hover span{background:var(--surface);}
+  .opt input:checked + span{
+    background:var(--accent); color:var(--on-accent); font-weight:500;
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .actions{display:flex; gap:12px; align-items:center; margin:26px 0 0; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--font); font-size:15px; font-weight:600;
+    padding:13px 26px; border-radius:999px; border:none; outline:none;
+    background:var(--accent); color:var(--on-accent); cursor:pointer;
+    transition:opacity .18s ease,transform .12s ease;
+  }
+  .btn:hover{opacity:.88;}
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{background:transparent; color:var(--text); box-shadow:inset 0 0 0 1px var(--border);}
+  .btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--accent); color:var(--accent-ink); opacity:1;}
+  .hint{font-size:13px; color:var(--muted);}
+
+  /* ---------- RESULTS ---------- */
+  #results{display:none; margin-top:40px;}
+  .lead{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+  }
+  .lead .lbl{
+    font-size:12px; font-weight:600; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .lead .big{font-size:24px; font-weight:800; margin:4px 0 6px; color:var(--accent-ink);}
+  .lead .note{margin:0; font-size:14.5px; color:var(--muted);}
+
+  .type{
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:var(--card); padding:18px 20px; margin-bottom:12px;
+    transition:border-color .2s ease;
+  }
+  .type.top{border-color:var(--accent);}
+  .type-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .type-name{font-size:16px; font-weight:700;}
+  .type-sub{font-size:13px; color:var(--muted); font-weight:500;}
+  .score{
+    margin-left:auto; font-size:13px; font-weight:600;
+    color:var(--accent-ink); font-variant-numeric:tabular-nums;
+  }
+  .bar{height:8px; border-radius:999px; background:var(--chip); overflow:hidden; margin-bottom:12px;}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:999px; width:0;
+         transition:width .7s cubic-bezier(.2,.8,.2,1);}
+  .type p{margin:0; font-size:14.5px; line-height:1.62;}
+
+  .note-bottom{
+    margin-top:44px; font-size:12.5px; color:var(--muted); line-height:1.7;
+  }
+  .note-bottom a{color:var(--accent-ink); text-decoration:none;}
+  .note-bottom a:hover{text-decoration:underline;}
+
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 48px;}
+    .opts{margin-left:0;}
+    .themes{gap:16px 22px;}
+    .score{margin-left:0; width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- THEME PICKER -->
+  <div class="themes" role="group" aria-label="Colour theme">
+    <button class="theme-btn" data-theme="light" aria-pressed="false">
+      <span class="swatch" style="background:linear-gradient(135deg,#ffffff 0 50%,#7ad3da 50% 100%)"></span>
+      <span>Светлая</span><span class="tick">✓</span>
+    </button>
+    <button class="theme-btn" data-theme="dark" aria-pressed="false">
+      <span class="swatch" style="background:linear-gradient(135deg,#1b2b36 0 50%,#7ad3da 50% 100%)"></span>
+      <span>Тёмная</span><span class="tick">✓</span>
+    </button>
+    <button class="theme-btn" data-theme="rose" aria-pressed="true">
+      <span class="swatch" style="background:linear-gradient(135deg,#ffffff 0 50%,#c39aa3 50% 100%)"></span>
+      <span>Пыльная роза</span><span class="tick">✓</span>
+    </button>
+    <button class="theme-btn" data-theme="lilac" aria-pressed="false">
+      <span class="swatch" style="background:linear-gradient(135deg,#1f2430 0 50%,#a99bc4 50% 100%)"></span>
+      <span>Пыльная сирень</span><span class="tick">✓</span>
+    </button>
+  </div>
+
+  <!-- HEADER -->
+  <span class="kicker">B1+ · Lead-in · 6–8 min</span>
+  <h1>What’s Your Temperament?</h1>
+  <p class="lede">Four classical types — sanguine, choleric, melancholic and phlegmatic — describe how people react to pressure, people and plans.</p>
+
+  <div class="howto">
+    <p><strong>Read each statement. Choose the answer that describes you most of the time, not just today.</strong></p>
+    <p class="muted">There are no right or wrong answers.</p>
+    <div class="scale">
+      <span><b>Yes</b> — 2 points</span>
+      <span><b>Sometimes</b> — 1 point</span>
+      <span><b>No</b> — 0 points</span>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="sec">
+    <h2>Statements</h2>
+    <span class="count" id="counter">0 / 16 answered</span>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="actions">
+    <button class="btn" id="calcBtn">See my result</button>
+    <button class="btn ghost" id="resetBtn">Start again</button>
+    <span class="hint" id="hint">Answer all 16 statements to see your profile.</span>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="lead">
+      <div class="lbl">Your leading type</div>
+      <div class="big" id="leadName">—</div>
+      <p class="note" id="leadNote"></p>
+    </div>
+    <div id="typeList"></div>
+  </div>
+
+  <p class="note-bottom">
+    Модель четырёх темпераментов восходит к античной медицине. Классификация типов:
+    <a href="https://psychology.com/tests/temperament" target="_blank" rel="noopener">Psychology.com</a>,
+    <a href="https://prismatest.com/en/tests/fourtemperaments" target="_blank" rel="noopener">PrismaTest</a>.
+    Формулировки утверждений составлены для этого урока.
+  </p>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {t:'sanguine',   text:'I usually feel <span class="vocab">optimistic</span> about the future, even when plans go wrong.'},
+  {t:'sanguine',   text:'I’m <span class="vocab">easy-going</span> about last-minute changes — new plans usually sound interesting to me.'},
+  {t:'sanguine',   text:'I have a <span class="vocab">vivid imagination</span> and often suggest unusual ideas to my friends.'},
+  {t:'sanguine',   text:'When I’m with people, I’m usually <span class="vocab">relaxed</span> and talkative.'},
+
+  {t:'choleric',   text:'I <span class="vocab">lose my patience</span> quickly when people do things too slowly.'},
+  {t:'choleric',   text:'I can be <span class="vocab">aggressive</span> in an argument if people don’t listen to me.'},
+  {t:'choleric',   text:'I sometimes <span class="vocab">lose my temper</span> when I have to wait for a decision.'},
+  {t:'choleric',   text:'I’m <span class="vocab">quarrelsome</span> — I’d rather argue my point than agree just to keep the peace.'},
+
+  {t:'melancholic',text:'I’m <span class="vocab">sensitive</span> to criticism, even when people mean well.'},
+  {t:'melancholic',text:'I tend to be <span class="vocab">pessimistic</span> and expect problems before they happen.'},
+  {t:'melancholic',text:'I can <span class="vocab">bear a grudge</span> for a long time after someone hurts me.'},
+  {t:'melancholic',text:'I often feel <span class="vocab">upset</span> about small mistakes I made during the day.'},
+
+  {t:'phlegmatic', text:'People describe me as <span class="vocab">even-tempered</span>: I rarely get angry.'},
+  {t:'phlegmatic', text:'I’m <span class="vocab">laid-back</span> about deadlines and don’t get <span class="vocab">wound up</span> easily.'},
+  {t:'phlegmatic', text:'In a conflict, I usually <span class="vocab">keep my temper</span> and speak calmly.'},
+  {t:'phlegmatic', text:'I don’t get <span class="vocab">tense</span> or <span class="vocab">worked-up</span> the night before an exam.'}
+];
+
+const TYPES = {
+  sanguine:{
+    name:'SANGUINE', sub:'the optimistic one',
+    text:'You are usually optimistic and easy-going. You enjoy people, you are relaxed in company, and your vivid imagination gives you new ideas faster than most people can follow them. Your risk: you may promise more than you can finish.'
+  },
+  choleric:{
+    name:'CHOLERIC', sub:'the determined one',
+    text:'You are energetic and decisive, but you lose your patience quickly. Under pressure you may lose your temper or sound aggressive, and people sometimes find you quarrelsome. Your strength: you get things done when everyone else is still discussing.'
+  },
+  melancholic:{
+    name:'MELANCHOLIC', sub:'the sensitive one',
+    text:'You notice details and feel things deeply. You are sensitive to criticism, you can be pessimistic about the future, and you may bear a grudge longer than you would like. You also get upset more easily than your friends realise.'
+  },
+  phlegmatic:{
+    name:'PHLEGMATIC', sub:'the calm one',
+    text:'You are even-tempered, laid-back and slow to worry. You keep your temper in a conflict and rarely feel tense or worked-up. Your risk: other people sometimes mistake your calm for indifference.'
+  }
+};
+
+const ORDER = ['sanguine','choleric','melancholic','phlegmatic'];
+const OPTIONS = [['Yes',2],['Sometimes',1],['No',0]];
+
+/* THEME SWITCH */
+const buttons = document.querySelectorAll('.theme-btn');
+buttons.forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.documentElement.setAttribute('data-theme', b.dataset.theme);
+    buttons.forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
+  });
+});
+
+/* BUILD QUIZ */
+const quiz = document.getElementById('quiz');
+QUESTIONS.forEach((q,i)=>{
+  const box = document.createElement('div');
+  box.className = 'q';
+
+  const top = document.createElement('div');
+  top.className = 'q-top';
+  top.innerHTML = '<span class="num">'+(i+1)+'</span><p class="q-text">'+q.text+'</p>';
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  OPTIONS.forEach(([label,val])=>{
+    const lab = document.createElement('label');
+    lab.className = 'opt';
+    lab.innerHTML = '<input type="radio" name="q'+(i+1)+'" value="'+val+'"><span>'+label+'</span>';
+    opts.appendChild(lab);
+  });
+
+  box.appendChild(top);
+  box.appendChild(opts);
+  quiz.appendChild(box);
+});
+
+/* COUNTER */
+const counter = document.getElementById('counter');
+const hint = document.getElementById('hint');
+
+function updateCounter(){
+  let n = 0;
+  document.querySelectorAll('.q').forEach((el,i)=>{
+    const checked = document.querySelector('input[name="q'+(i+1)+'"]:checked');
+    if(checked){ n++; }
+    el.classList.toggle('answered', !!checked);
+  });
+  counter.textContent = n + ' / 16 answered';
+  hint.textContent = n === 16
+    ? 'All statements answered — your profile is ready.'
+    : 'Answer all 16 statements to see your profile.';
+}
+quiz.addEventListener('change', updateCounter);
+
+/* SCORING */
+const results = document.getElementById('results');
+
+document.getElementById('calcBtn').addEventListener('click',()=>{
+  const scores = {sanguine:0, choleric:0, melancholic:0, phlegmatic:0};
+  QUESTIONS.forEach((q,i)=>{
+    const checked = document.querySelector('input[name="q'+(i+1)+'"]:checked');
+    if(checked) scores[q.t] += Number(checked.value);
+  });
+
+  const ranked = ORDER.slice().sort((a,b)=> scores[b]-scores[a]);
+
+  document.getElementById('leadName').textContent =
+    TYPES[ranked[0]].name + ' — ' + TYPES[ranked[0]].sub;
+  document.getElementById('leadNote').textContent =
+    scores[ranked[0]] === scores[ranked[1]]
+      ? 'Two types share the top score (' + scores[ranked[0]] + ' / 8): '
+        + TYPES[ranked[0]].name + ' and ' + TYPES[ranked[1]].name
+        + '. Mixed results are normal.'
+      : 'Your second type is ' + TYPES[ranked[1]].name
+        + ' (' + scores[ranked[1]] + ' / 8). Most people are a mix of two or three types.';
+
+  const list = document.getElementById('typeList');
+  list.innerHTML = '';
+  ranked.forEach((key,k)=>{
+    const pct = Math.round(scores[key]/8*100);
+    const el = document.createElement('div');
+    el.className = 'type' + (k===0 ? ' top' : '');
+    el.innerHTML =
+      '<div class="type-head">'
+        + '<span class="type-name">' + TYPES[key].name + '</span>'
+        + '<span class="type-sub">' + TYPES[key].sub + '</span>'
+        + '<span class="score">' + scores[key] + ' / 8</span>'
+      + '</div>'
+      + '<div class="bar"><i></i></div>'
+      + '<p>' + TYPES[key].text + '</p>';
+    list.appendChild(el);
+    requestAnimationFrame(()=>{ el.querySelector('.bar i').style.width = pct + '%'; });
+  });
+
+  results.style.display = 'block';
+  results.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* RESET */
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  document.querySelectorAll('#quiz input').forEach(i=>{ i.checked = false; });
+  results.style.display = 'none';
+  updateCounter();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+updateCounter();
+</script>
+</body>
+</html>
